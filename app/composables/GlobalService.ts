@@ -1,8 +1,8 @@
 import CustomStore from "devextreme/data/custom_store";
 import notify from "devextreme/ui/notify";
-import { alert } from 'devextreme/ui/dialog';
-
+import { alert } from "devextreme/ui/dialog";
 import { ThongBao, TypeToast } from "~/components/enums/ThongBao";
+
 export async function login(url: string, formdata: object) {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiBase;
@@ -19,7 +19,7 @@ export async function login(url: string, formdata: object) {
 }
 export async function GetData(url: string, params: object | null = null) {
   const router = useRoute().fullPath;
-  Object.assign(params ?? {}, { url: router.replace(/^\/+/, '') });
+  Object.assign(params ?? {}, { url: router.replace(/^\/+/, "") });
   const config = useRuntimeConfig();
   const token = useCookie("token");
   const apiUrl = config.public.apiBase;
@@ -84,6 +84,30 @@ export async function PutData(url: string, data: object | null) {
     throw error;
   }
 }
+export async function deleteData(url: string, id: any, ex: string) {
+  const config = useRuntimeConfig();
+  const token = useCookie("token");
+  const apiUrl = config.public.apiBase;
+  let params = {};
+  const router = useRoute().fullPath;
+  Object.assign(params ?? {}, { url: router.replace(/^\/+/, "") });
+  try {
+    const response = await $fetch(
+      apiUrl + url + "/" + encodeURIComponent(id) + ex,
+      {
+        method: "DELETE",
+        body: params,
+        headers: {
+          Authorization: token.value ? `Bearer ${token.value}` : "",
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Lỗi khi xóa dữ liệu:", error);
+    throw error;
+  }
+}
 export function useToast() {
   function showToast(
     message: string,
@@ -109,9 +133,9 @@ export function useToast() {
   }
   return { showToast };
 }
-export function showAlert(mess:any, Title:any){
-  const defaultTitle = 'Thông báo';
-   alert(mess, Title || defaultTitle);
+export function showAlert(mess: any, Title: any) {
+  const defaultTitle = "Thông báo";
+  alert(mess, Title || defaultTitle);
 }
 //dataSoure
 interface LoadOptions {
@@ -165,7 +189,9 @@ export async function OnLoad(
     skip: loadOptions.skip,
     take: loadOptions.take,
     dataField: loadOptions.dataField,
-    searchOperation: loadOptions.searchOperation? loadOptions.searchOperation: null,
+    searchOperation: loadOptions.searchOperation
+      ? loadOptions.searchOperation
+      : null,
     searchValue: loadOptions.searchValue ? loadOptions.searchValue : null,
     requireTotalCount: loadOptions.requireTotalCount || true,
   } as LoadOptions;
@@ -251,8 +277,8 @@ export function DataSource(u: any, k: any, f: any, s: any, exOps = {}) {
       op.bi(values);
       let result: any = await PostData(u + op.ui, values);
       // if (result.status == 200) {
-        op.ai(result);
-        return result;
+      op.ai(result);
+      return result;
       // }
     },
     byKey: op.bk,
@@ -292,44 +318,49 @@ export function DataSourceP(u: any, k: any, f: any, s: any, exOps = {}) {
   });
   return data;
 }
-export async function checkAccess(url: any, params: object | null = null){
+export async function checkAccess(url: any, params: object | null = null) {
   const router = useRoute().fullPath;
- params =  Object.assign(params ?? {}, { url: router });
+  params = Object.assign(params ?? {}, { url: router });
   const result: any = await GetData(url, params);
   const data = result.Data;
-  if(data.View){
+  if (data.View) {
     return data;
-  }else{
+  } else {
     return navigateTo("/401");
   }
-
 }
 
-export function CheckEmpty(t: any){
-    return !(typeof t !== 'undefined' && t != null && t !== '');
-};
+export function CheckEmpty(t: any) {
+  return !(typeof t !== "undefined" && t != null && t !== "");
+}
 interface ToolbarButtonOptions {
   text: string;
   icon: string;
-  type: 'default' | 'danger' | 'success' | 'normal';
+  type: "default" | "danger" | "success" | "normal";
   hint: string;
   onClick?: () => void;
 }
 
 export function useToolbarButton(toolbarItem: any) {
-  function addToolbarButton({ text , icon, type, hint, onClick }: ToolbarButtonOptions) {
+  function addToolbarButton({
+    text,
+    icon,
+    type,
+    hint,
+    onClick,
+  }: ToolbarButtonOptions) {
     toolbarItem.value.push({
-      location: 'after',
-      widget: 'dxButton',
-      locateInMenu: 'auto',
+      location: "after",
+      widget: "dxButton",
+      locateInMenu: "auto",
       options: {
         text,
         icon,
         type,
         hint,
         visible: true,
-        onClick: onClick || (() => navigateTo("/hethong/menu"))
-      }
+        onClick: onClick || (() => navigateTo("/")),
+      },
     });
   }
 

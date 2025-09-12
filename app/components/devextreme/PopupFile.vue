@@ -3,7 +3,7 @@
         :hide-on-outside-click="hideOnOutsideClick" drag-enabled @hiding="onClose">
         <div class="flex flex-col h-full">
             <div class="flex-1 min-h-0 overflow-hidden">
-                <BaseUploader />
+                <BaseUploader :ops="props.parm"/>
             </div>
 
             <div v-if="showFooter" class="flex justify-end mt-4 gap-2 px-4 py-2">
@@ -42,9 +42,6 @@ watch(() => props.visible, async (val) => {
     if (val) {
 
     }
-});
-onMounted(async () => {
-    console.log(props.parm.soluong);
 });
 const handleConfirm = async () => {
     props.onClose()

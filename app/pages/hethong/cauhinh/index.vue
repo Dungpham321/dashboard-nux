@@ -1,7 +1,7 @@
 <template>
     <DxLoadPanel :visible="isLoading" />
-    <BaseForm v-if="isReady" :formData="formData" :formItems="userFormConfig" :formOptions="formOption"
-        :Title="Title" />
+    <BaseForm v-if="isReady" :formData="formData" :formItems="userFormConfig" :formOptions="formOption" :Title="Title"
+        ref="childForm" />
 </template>
 <script setup>
 definePageMeta({
@@ -14,25 +14,37 @@ import { PostData, useToast } from '@/composables/GlobalService';
 import { ref, onBeforeMount } from 'vue'
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 import templateEditFile from '~/components/devextreme/templateEditFile.vue';
-import TinymceEditor from '~/components/lib/TinymceEditor.vue';
 const isLoading = ref(false);
 const isReady = ref(false);
 const formData = reactive({});
 const { showToast } = useToast()
 const Title = ref(null);
-
+const childForm = ref(null)
 const AccessData = async () => {
-    const check = await checkAccess("HeThong/HT_CAUHINH/Access", { MA: "HETHONG" });
+    const check = await checkAccess("HeThong/HT_CAUHINH/Access");
     if (check) {
         Object.assign(formData, check.Data);
         Title.value = check.Title;
     }
     isReady.value = true;
 }
-onBeforeMount(async () => {
+onBeforeMount(() => {
     AccessData();
 });
 
+watch(isReady, (ready) => {
+    if (ready) {
+        nextTick(() => {
+            const instance = childForm.value?.formInstance
+            if (instance) {
+                
+            } else {
+                console.warn('Grid instance vẫn chưa có sau isReady')
+            }
+        })
+
+    }
+});
 const formOption = {
     colCount: 1,
     labelLocation: 'left',
@@ -84,15 +96,24 @@ const userFormConfig = [
         c: 'Giao diện hệ thống',
         cc: 1,
         its: [
-            // {
-            //     df: 'GD_LOGO', lt: 'Hình ảnh logo, banner quản trị',
-            //     t: function (itemInfo, itemElement) {
-            //         GlobalService.templateEditFile(itemElement, { doituongid: 1000, chucnang: 'HT_CAUHINH', doituongloai: 'LOGO', soluong: 1, fileExt: 'image/*', icon: false, multiple: false });
-            //     },
-            // },
+            {
+                df: 'GD_LOGO', lt: 'Hình ảnh logo, banner quản trị',
+                t: templateEditFile,
+                tProps: {
+                    doituongid: 1000,
+                    chucnang: 'HT_CAUHINH',
+                    doituongloai: 'LOGO',
+                    soluong: 1,
+                    fileExt: "image/*",
+                    multiple: false,
+                    callbackUpload(e) {
+                        childForm.value?.formInstance.repaint();
+                    }
+                }
+            },
             { df: 'TITLE', lt: 'Tiêu đề trang quản trị' },
             {
-                df: 'FOOTER', lt: 'Chân trang quản trị', type:'tinymce'
+                df: 'FOOTER', lt: 'Chân trang quản trị', tProps: { type: 'tinymce' }
             },
             { df: 'HOTRO_ZALOLINK', lt: 'Link nhóm hỗ trợ' },
             { df: 'HOTRO_ZALOPHONE', lt: 'Điện thoại hỗ trợ' },
@@ -113,12 +134,11 @@ const userFormConfig = [
         it: 'button', ha: 'right', bt: 'Cập nhật', bi: 'save', bus: true, bty: 'success',
         bo: function (e) {
             isLoading.value = true;
-            PostData("HeThong/HT_CAUHINH/Save", { formData }).then((response) => {
+            PostData("HeThong/HT_CAUHINH/Save", formData).then((response) => {
                 showToast(ThongBao.CapNhatThanhCong, TypeToast.Success);
                 AccessData();
                 isLoading.value = false;
             });
-            e.preventDefault();
         }
     }
 

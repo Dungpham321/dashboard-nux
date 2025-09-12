@@ -64,6 +64,7 @@ export const colMap: Record<string, any> = {
 import { h, render, createApp } from "vue";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import TinymceEditor from "../lib/TinymceEditor.vue";
+import DxTextArea from 'devextreme-vue/text-area'
 
 export function buildFormItem(
   config: Record<string, any>
@@ -102,17 +103,6 @@ export function buildFormItem(
   }
   // Template tùy chỉnh
   if (typeof config.t === "function" || typeof config.t === "object") {
-    // item.template = (data: any, container: HTMLElement) => {
-    //   const vnode = h(config.t, {
-    //     ops: config.tProps || {}, // props tùy chỉnh
-    //     itemInfo: config,
-    //     value: data.component.option("formData")[config.df],
-    //     "onUpdate:value": (val: any) => {
-    //       data.component.option("formData")[config.df] = val;
-    //     },
-    //   });
-    //   render(vnode, container);
-    // };
     item.template = (data: any, container: HTMLElement) => {
       const vnode = h(config.t, {
         ops: config.tProps || {},
@@ -127,7 +117,7 @@ export function buildFormItem(
       app.mount(container);
     };
   }
-  if (config.type === "tinymce") {
+  if (typeof config.tProps != "undefined" && config.tProps.type == "tinymce") {
     item.template = (data: any, container: HTMLElement) => {
       const vnode = h(TinymceEditor, {
         modelValue: data.component.option("formData")[config.df],
@@ -138,11 +128,36 @@ export function buildFormItem(
         itemInfo: config,
       });
       const app = createApp({ render: () => vnode });
-      app.component("font-awesome-icon", FontAwesomeIcon);
       app.mount(container);
     };
   }
-
+  if (config.et === "DxTextArea") {
+    item.template = (data: any, container: HTMLElement) => {
+      const app = createApp({
+        components: { DxTextArea },
+        data() {
+          return {
+            value: data.component.option("formData")[config.df],
+            placeholder: config.edph || "",
+          };
+        },
+        watch: {
+          value(val) {
+            data.component.option("formData")[config.df] = val;
+          },
+        },
+        template: `
+        <DxTextArea
+          :value="value"
+          :placeholder="placeholder"
+          :height="100"
+          @value-changed="e => value = e.value"
+        />
+      `,
+      });
+      app.mount(container);
+    };
+  }
   return item;
 }
 
@@ -160,9 +175,6 @@ export function createFormOptions(
     scrollingEnabled: true,
     showRequiredMark: true,
     showOptionalMark: false,
-    onInitialized(e: any) {
-      e.component.__formInstance = e.component;
-    },
     onContentReady(e: any) {
       // xử lý sau khi render nếu cần
     },

@@ -69,20 +69,15 @@ const handleToggle = () => {
 }
 const dropdownOpen = ref(false)
 const notifying = ref(false)
-const Title = ref("");
-
+defineProps({
+  Title:{
+    type: String
+  }
+});
 const toggleDropdown = () => {
   dropdownOpen.value = !dropdownOpen.value
   notifying.value = false
 }
-onMounted(() => {
-  // GetData("HT_CAUHINH/GetTitle",{MA: "HETHONG"}).then((response:any) =>{
-  //   if(response.status == 200){
-  //     Title.value = response.Data;
-  //   }
-  // });
-  Title.value = "Phần mềm ..."
-});
 const isApplicationMenuOpen = ref(false)
 
 const toggleApplicationMenu = () => {

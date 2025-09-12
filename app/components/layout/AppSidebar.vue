@@ -13,11 +13,11 @@
     <!-- Logo -->
     <div :class="['py-8 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-center']">
       <router-link to="/">
-        <img v-if="isExpanded || isHovered || isMobileOpen" class="dark:hidden" src="/images/logo/logo.svg" alt="Logo"
-          width="150" height="40" />
-        <img v-if="isExpanded || isHovered || isMobileOpen" class="hidden dark:block" src="/images/logo/logo-dark.svg"
-          alt="Logo" width="150" height="40" />
-        <img v-else src="/images/logo/logo-icon.svg" alt="Logo" width="32" height="32" />
+        <img v-if="isExpanded || isHovered || isMobileOpen" class="dark:hidden" :src="logo" alt="Logo"
+          width="80" height="30" />
+        <img v-if="isExpanded || isHovered || isMobileOpen" class="hidden dark:block" :src="logo"
+          alt="Logo" width="100" height="30" />
+        <img v-else :src="logo" alt="Logo" width="32" height="32"/>
       </router-link>
     </div>
 
@@ -151,7 +151,11 @@ const submenuState = reactive({
   0: {}, // cấp 1
   1: {}  // cấp 2
 })
-
+defineProps({
+  logo:{
+    type: String
+  }
+});
 // const menuGroups = [
 //   {
 //     title: "Menu",
@@ -230,35 +234,13 @@ const submenuState = reactive({
 //   },
 // ];
 const isActive = (path) => route.path === path;
-
-// const toggleSubmenu = (groupIndex, itemIndex) => {
-//   const key = `${groupIndex}-${itemIndex}`;
-//   openSubmenu.value = openSubmenu.value === key ? null : key;
-// };
 function toggleSubmenu(level, key) {
   submenuState[level][key] = !submenuState[level][key]
 }
-
-const isAnySubmenuRouteActive = computed(() => {
-  return menuGroups.value.some((group) =>
-    group.Nodes && group.Nodes.some((subItem) => isActive(subItem.HREF))
-  );
-});
-
 function isSubmenuOpen(level, key) {
   return submenuState[level]?.[key] ?? false
 }
 
-// const isSubmenuOpen = (groupIndex, itemIndex) => {
-//   const key = `${groupIndex}-${itemIndex}`;
-//   return (
-//     openSubmenu.value === key ||
-//     (isAnySubmenuRouteActive.value &&
-//       menuGroups[groupIndex].items[itemIndex].Nodes?.some((subItem) =>
-//         isActive(subItem.HREF)
-//       ))
-//   );
-// };
 const startTransition = (el) => {
   el.style.height = "auto";
   const height = el.scrollHeight;
