@@ -1,6 +1,6 @@
 <template>
     <div class='content flex flex-col h-[90vh] max-h-[85vh] overflow-hidden'>
-        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle">
+        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle" >
             {{ props.Title }}
         </div>
         <div class='flex-grow overflow-auto'>

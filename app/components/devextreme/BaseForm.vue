@@ -1,6 +1,6 @@
 <template>
   <div class="form">
-    <div class="Title_content text-[22px] mb-1.5">
+    <div class="Title_content text-[22px] mb-1.5" v-if="Title != ''">
       <h4>{{ Title }}</h4>
     </div>
     <div class="content-form">

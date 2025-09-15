@@ -1,12 +1,6 @@
 <template>
-  <DxLoadPanel
-    :visible="visible"
-    :show-indicator="true"
-    :show-pane="true"
-    :shading="true"
-    shading-color="rgba(0, 0, 0, 0.4)"
-    :message="message"
-  />
+  <DxLoadPanel v-if="visible" :visible="visible" :show-indicator="true" :show-pane="true" :shading="true"
+    shading-color="rgba(0, 0, 0, 0.4)" :message="message" />
 </template>
 
 <script setup>

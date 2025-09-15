@@ -63,19 +63,27 @@ export async function PostData(url: string, data: object | null) {
     throw error;
   }
 }
-export async function PutData(url: string, data: object | null) {
+export async function PutData(
+  url: string,
+  id: string | number,
+  data: Record<string, any> = {},
+  encode: boolean = true
+) {
   const config = useRuntimeConfig();
   const token = useCookie("token");
   const apiUrl = config.public.apiBase;
+  const router = useRoute().fullPath;
+  Object.assign(data ?? {}, { url: router.replace(/^\/+/, "") });
+  const fullUrl = `${apiUrl}${url}/${encode ? encodeURIComponent(id) : id}`
+  console.log(fullUrl);
   try {
-    const response = await $fetch(apiUrl + url, {
+    const response = await $fetch(fullUrl, {
       method: "PUT",
       body: data,
       headers: {
         Authorization: token.value ? `Bearer ${token.value}` : "",
       },
     });
-
     return response;
   } catch (error: any) {
     if (error?.status === 401) {

@@ -13,6 +13,7 @@ definePageMeta({
 import { ref, onMounted, onBeforeMount, nextTick, watch } from 'vue'
 import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
 import { DataSource } from '@/composables/GlobalService';
+import { useHead } from 'nuxt/app'
 const Columns = [
   { df: 'MID', c: 'Mã', rq: true },
   { df: 'NAME', c: 'Tên', ml: 100, rq: true },
@@ -52,8 +53,11 @@ onBeforeMount(async () => {
     AccessRights.Title = check.Title
   }
   isReady.value = true;
+  useHead({
+    title: AccessRights.Title,
+  })
 });
-const baseGridRef = useState('gridRef-'+gridkey.value);
+const baseGridRef = useState('gridRef-' + gridkey.value);
 watch(isReady, (ready) => {
   if (ready) {
     nextTick(() => {

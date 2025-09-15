@@ -34,3 +34,12 @@ export const useDateUtils = () => {
 
   return { formatDate };
 };
+
+export function updateUserFields(target :any, source: any) {
+  if (!target || !source) return
+  Object.keys(target).forEach((key) => {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
+      target[key] = source[key]
+    }
+  })
+}

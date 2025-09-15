@@ -23,7 +23,6 @@ import { GetData, PostData } from '@/composables/GlobalService'
 import { useToast } from '@/composables/GlobalService'
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 const { showToast } = useToast();
-
 const props = defineProps({
     visible: Boolean,
     title: { type: String, default: 'Lựa chọn' },

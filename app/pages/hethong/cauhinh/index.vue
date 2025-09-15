@@ -14,6 +14,8 @@ import { PostData, useToast } from '@/composables/GlobalService';
 import { ref, onBeforeMount } from 'vue'
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 import templateEditFile from '~/components/devextreme/templateEditFile.vue';
+import { useHead } from 'nuxt/app'
+
 const isLoading = ref(false);
 const isReady = ref(false);
 const formData = reactive({});
@@ -27,6 +29,9 @@ const AccessData = async () => {
         Title.value = check.Title;
     }
     isReady.value = true;
+    useHead({
+        title: Title.value,
+    })
 }
 onBeforeMount(() => {
     AccessData();
@@ -37,7 +42,7 @@ watch(isReady, (ready) => {
         nextTick(() => {
             const instance = childForm.value?.formInstance
             if (instance) {
-                
+
             } else {
                 console.warn('Grid instance vẫn chưa có sau isReady')
             }

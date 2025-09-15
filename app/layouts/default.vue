@@ -18,4 +18,5 @@ import viMessages from 'devextreme/localization/messages/vi.json'
 import { loadMessages, locale } from 'devextreme/localization'
 loadMessages(viMessages)
 locale('vi');
+
 </script>

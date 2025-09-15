@@ -18,6 +18,7 @@ import TemplateND from '~/components/devextreme/TemplateND.vue';
 import EditTemplateND from '~/components/devextreme/EditTemplateND.vue';
 import { dsChucNang, dsDoiTuong, dsKieuDuLieu, dsSoThapPhan } from '~/components/enums/ThongBao';
 import { icon } from '@fortawesome/fontawesome-svg-core';
+import { useHead } from 'nuxt/app'
 const dataAcess = reactive({
     New: false,
     Edit: false,
@@ -41,6 +42,9 @@ onBeforeMount(async () => {
         dataAcess.danhmuc = check.danhmuc;
     }
     isReady.value = true;
+    useHead({
+        title: dataAcess.Title,
+    })
     Columns.push({ df: 'MA', c: 'Mã', w: 150, rq: true });
     Columns.push({ df: 'TEN', c: 'Tên', rq: true });
     Columns.push({ df: 'SAP_XEP', c: 'Vị trí', w: 80, rq: true, dt: 'number' });

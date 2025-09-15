@@ -14,6 +14,7 @@ import EditTemplateND from '~/components/devextreme/EditTemplateND.vue';
 import { dsChucNang, dsDoiTuong } from '~/components/enums/ThongBao';
 import { ref, onMounted, onBeforeMount, nextTick, watch, createApp } from 'vue'
 import OpsGridDropdownTree from '~/components/devextreme/OpsGridDropdownTree.vue';
+import { useHead } from 'nuxt/app'
 
 const isReady = ref(false);
 const route = useRoute();
@@ -44,6 +45,9 @@ onBeforeMount(async () => {
         AccessRights.DmTree = check.DmTree;
     }
     isReady.value = true;
+    useHead({
+        title: AccessRights.Title,
+    })
     if (!AccessRights.danhmuc.IDTUTANG) {
         Columns.push({ df: "MA", c: "Mã", w: 150, vi: 1, fvi: 1, rq: true });
     }

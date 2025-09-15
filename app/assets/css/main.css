@@ -766,7 +766,7 @@ span.flatpickr-weekday,
   @apply  text-gray-700 dark:text-white/90;
 }
 .dx-toast-stack {
-  z-index: 1000000 !important;
+  z-index: 9999999999 !important;
 }
 
 .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
@@ -782,6 +782,13 @@ span.flatpickr-weekday,
 .dx-overlay-wrapper{
   z-index: 99999 !important;
 }
+.group-radio-vertical .dx-widget.dx-collection {
+    display: flex;
+}
+
+    .group-radio-vertical .dx-widget.dx-collection .dx-item {
+        margin-right: 20px;
+    }
 /* .dx-datagrid-table .dx-header-row, .dx-treelist-table .dx-header-row {
     background: #d9edf7;
     color: #000;
@@ -790,3 +797,6 @@ span.flatpickr-weekday,
   width: 100%;
   height: calc(100vh - 50px - 150px);
 } */
+ #layout-container {
+  position: relative;
+}

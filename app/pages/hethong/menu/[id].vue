@@ -12,6 +12,7 @@ import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
 import { DataSource, DataSourceP } from '@/composables/GlobalService';
 import OpsGridDropdownTree from '@/components/devextreme/OpsGridDropdownTree.vue';
 import OpsGridDropdownTrees from '@/components/devextreme/opsGridDropdownTrees.vue';
+import { useHead } from 'nuxt/app'
 const route = useRoute()
 const dataSource = DataSource("HeThong/HT_MENUITEM", ['ID'], ["ID", "NAME", "HREF", "PID", "PERM", "WEIGHT", "HIDEN", "ICON"], ["PID", "WEIGHT"], {
     ulo() { return { MID: route.params.id } },
@@ -88,7 +89,9 @@ onBeforeMount(async () => {
         AccessRights.Title = check.Title
     }
     isReady.value = true;
-
+    useHead({
+        title: AccessRights.Title,
+    })
 });
 
 const gridRef = useState('gridRef');

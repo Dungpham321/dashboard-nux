@@ -26,6 +26,10 @@ import DxSelectBox from 'devextreme-vue/select-box'
 import DxTreeView from 'devextreme-vue/tree-view';
 import DxButton from 'devextreme-vue/button'
 import CustomLoading from '~/components/devextreme/CustomLoading.vue';
+import { useHead } from 'nuxt/app'
+useHead({
+    title: "Phân quyền",
+})
 const route = useRoute()
 const treeViewRef = ref()
 const isLoading = ref(false);
@@ -70,13 +74,13 @@ const selectItems = (itemss) => {
 };
 
 const luuQuyen = async (e) => {
-     isLoading.value = true;
+    isLoading.value = true;
     treeViewRef.value.option('searchValue', '');
     const reqData = treeViewRef.value.getSelectedNodeKeys()
     await PostData('HeThong/HT_NHOMQUYEN_QUYEN/Create', { RID: RID.value, items: reqData }).then((response) => {
         showToast('Lưu thành công!', 'success');
         e.component.option('disabled', true);
-         isLoading.value = false;
+        isLoading.value = false;
     });
 
 }

@@ -22,6 +22,7 @@ import EditTemplateND from '~/components/devextreme/EditTemplateND.vue';
 import TemplateND from '~/components/devextreme/TemplateND.vue';
 import { confirm } from 'devextreme/ui/dialog';
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
+import { useHead } from 'nuxt/app'
 
 const { showToast } = useToast();
 const grid = ref("nguoidung");
@@ -150,6 +151,9 @@ onBeforeMount(async () => {
         })
     }
     isReady.value = true;
+    useHead({
+        title: AccessRights.Title,
+    })
 });
 //
 watch(isReady, (ready) => {

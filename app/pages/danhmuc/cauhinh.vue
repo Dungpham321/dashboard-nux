@@ -13,6 +13,8 @@ definePageMeta({
 import { ref, onMounted, onBeforeMount, nextTick, watch } from 'vue'
 import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
 import { DataSource, DataSourceP } from '@/composables/GlobalService';
+import { useHead } from 'nuxt/app'
+
 const dataMainP = DataSourceP("DanhMuc/DM_DANHMUC/List", ["ID"], ["TEN"], ["SAP_XEP"], {
     ca: false,
 });
@@ -80,6 +82,9 @@ onBeforeMount(async () => {
         AccessRights.Title = check.Title
     }
     isReady.value = true;
+    useHead({
+        title: AccessRights.Title,
+    })
 });
 const baseGridRef = useState('gridRef-' + gridkey.value);
 watch(isReady, (ready) => {
