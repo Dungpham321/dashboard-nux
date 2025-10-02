@@ -35,7 +35,6 @@ const childForm = ref(null);
 const gridkey = ref('lichsu');
 const baseGridRef = useState('gridRef-' + gridkey.value);
 //end
-
 onBeforeMount(async () => {
     const check = await checkAccess("HeThong/HT_LICHSU/Access");
     if (check) {

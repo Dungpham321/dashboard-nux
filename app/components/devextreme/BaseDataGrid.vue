@@ -1,43 +1,25 @@
 <template>
     <div class='content flex flex-col h-[90vh] max-h-[85vh] overflow-hidden'>
-        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle" >
-            {{ props.Title }}
+        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle">
+            {{ Title }}
         </div>
         <div class='flex-grow overflow-auto'>
-            <DxDataGrid 
-                ref="gridRef"
-                :key="gridKey"
-                :data-source="dataSource" 
-                :show-borders="true" 
-                :column-auto-width="true"
-                :allow-column-reordering="true" 
-                :show-column-lines="true" 
-                :show-row-lines="true"
-                :row-alternation-enabled="false" 
-                 width="100%" height="100%" 
-                :remote-operations="true"
-                :focused-row-enabled="false" 
-                :sync-lookup-filter-values="false" 
-                :word-wrap-enabled="true"
-                :two-way-binding-enabled="true" 
-                :repaint-changes-only="true" 
-                :allow-column-resizing="true"
-                @exporting="onExporting" 
-                @toolbar-preparing="onToolbarPreparing" 
-                @selection-changed="selectedChanged"
-                @row-updated="onRowUpdated"
-                @row-inserted="onRowInsert" 
-                @init-new-row="onInitNewRow"
-                @editing-start="onEditingStart"
-                @edit-canceled="onCancel"
-                >
+            <DxDataGrid ref="gridRef" :key="gridKey" :data-source="dataSource" :show-borders="true"
+                :column-auto-width="true" :allow-column-reordering="true" :show-column-lines="true"
+                :show-row-lines="true" :row-alternation-enabled="false" width="100%" height="100%"
+                :remote-operations="true" :focused-row-enabled="false" :sync-lookup-filter-values="false"
+                :word-wrap-enabled="true" :two-way-binding-enabled="true" :repaint-changes-only="true"
+                :allow-column-resizing="true" @exporting="onExporting" @toolbar-preparing="onToolbarPreparing"
+                @selection-changed="selectedChanged" @row-updated="onRowUpdated" @row-inserted="onRowInsert"
+                @init-new-row="onInitNewRow" @editing-start="onEditingStart" @edit-canceled="onCancel">
                 <!-- Cột động -->
                 <template v-for="(col, index) in formColumns" :key="col.df || index">
                     <DxColumn v-bind="col" />
                 </template>
                 <!-- Paging -->
-                <DxPaging :enabled="true" :page-size="20"/>
-                <DxPager :visible="true" :show-page-size-selector="true" :allowed-page-sizes="allowedPageSizes" :display-mode="'compact'"/>
+                <DxPaging :enabled="true" :page-size="20" />
+                <DxPager :visible="true" :show-page-size-selector="true" :allowed-page-sizes="allowedPageSizes"
+                    :display-mode="'compact'" />
                 <!-- Selection -->
                 <DxSelection :mode="selectionMode" select-all-mode="allPages" show-check-boxes-mode="onClick" />
                 <!-- Search -->
@@ -61,7 +43,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, defineExpose, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, defineExpose, onBeforeUnmount, toRefs } from 'vue'
 const selectedRowIndex = ref(-1);
 const editMode = ref("");
 import { useGridState } from '@/composables/useGridState';
@@ -76,7 +58,9 @@ import {
     DxForm,
     DxExport,
     DxLoadPanel,
-    DxColumn
+    DxColumn,
+    DxToolbar,
+    DxItem
 } from 'devextreme-vue/data-grid'
 import { confirm } from 'devextreme/ui/dialog';
 import { buildColumn } from '@/components/utils/column-utils'
@@ -141,19 +125,19 @@ const props = defineProps({
         type: Boolean,
         default: true
     },
-    gridKey:{
+    gridKey: {
         type: String,
-        default:"grid"
+        default: "grid"
     }
 });
 const { gridRef, gridKey } = useGridState(props.gridKey);
-
 function onExporting(e) {
     // xử lý xuất file
 }
 function onToolbarPreparing(e) {
     const mergedArray = toolbarItem.concat(props.toolbars);
     mergedArray.forEach(item => {
+        console.log(item);
         e.toolbarOptions.items?.unshift(item);
     });
 }
@@ -161,8 +145,8 @@ function onRowUpdated(e) {
     if (e.component.option('editing.mode') === 'popup') {
         showToast(ThongBao.Sua, TypeToast.Success);
     }
-     e.component.refresh();
-   
+    e.component.refresh();
+
 }
 function onRowInsert(e) {
     if (e.component.option('editing.mode') === 'popup') {
@@ -226,10 +210,10 @@ function updateToolbarItems(updates) {
         }
     });
 }
-function onCancel(e){
+function onCancel(e) {
     editMode.value = "";
 }
-const toolbarItem = [
+const toolbarItem =  [
     {
         location: "after",
         widget: "dxButton",
@@ -348,9 +332,9 @@ const toolbarItem = [
     },
 ]
 const formColumns = computed(() =>
-  props.cols.map(col => buildColumn(col, col.ops ?? {}))
+    props.cols.map(col => buildColumn(col, col.ops ?? {}))
 );
 defineExpose({
-  editMode
+    editMode
 })
 </script>
