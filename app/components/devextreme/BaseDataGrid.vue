@@ -14,7 +14,7 @@
                 @init-new-row="onInitNewRow" @editing-start="onEditingStart" @edit-canceled="onCancel">
                 <!-- Cột động -->
                 <template v-for="(col, index) in formColumns" :key="col.df || index">
-                    <DxColumn v-bind="col" />
+                    <DxColumn v-bind="col"></DxColumn>
                 </template>
                 <!-- Paging -->
                 <DxPaging :enabled="true" :page-size="20" />
@@ -137,7 +137,6 @@ function onExporting(e) {
 function onToolbarPreparing(e) {
     const mergedArray = toolbarItem.concat(props.toolbars);
     mergedArray.forEach(item => {
-        console.log(item);
         e.toolbarOptions.items?.unshift(item);
     });
 }
@@ -213,7 +212,7 @@ function updateToolbarItems(updates) {
 function onCancel(e) {
     editMode.value = "";
 }
-const toolbarItem =  [
+const toolbarItem = [
     {
         location: "after",
         widget: "dxButton",

@@ -2,7 +2,12 @@
     <div v-if="isReady">
         <BaseDataGrid ref="childRef" :grid-key="grid" :data-source="dataSource.data" :key-expr="'ID'" :cols="Columns"
             :url="'HeThong/HT_NGUOIDUNG'" :Title="AccessRights.Title" :New="AccessRights.New" :Edit="AccessRights.Edit"
-            :Delete="AccessRights.Delete" :toolbars="toolbarItem" />
+            :Delete="AccessRights.Delete" :toolbars="toolbarItem">
+            <template #RID-cell="{ cellData }">
+                <a :href="cellData.value" target="_blank">{{ cellData.value }}</a>
+            </template>
+        </BaseDataGrid>
+
     </div>
 </template>
 <script setup>
@@ -10,7 +15,7 @@ definePageMeta({
     layout: "default",
     middleware: ['auth']
 });
-import { ref, onMounted, onBeforeMount, watch, nextTick, createApp, h, render } from 'vue'
+import { ref, onMounted, onBeforeMount, watch, nextTick, createApp, h, render, useSlots } from 'vue'
 import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
 import { DataSource, checkAccess, showAlert, PostData, useToast } from '@/composables/GlobalService';
 import { dsTrangThaiK } from '~/components/enums/TrangThai';
@@ -29,6 +34,7 @@ const grid = ref("nguoidung");
 const user = useCookie('user');
 const gridRef = useState('gridRef-' + grid.value);
 const childRef = ref();
+const slots = useSlots();
 
 const dataSource = DataSource("HeThong/HT_NGUOIDUNG", ['ID'], ["ID", "TEN_DANG_NHAP", "TEN_DAY_DU", "EMAIL", "DIEN_THOAI", "MO_TA", "DVQL_ID", "DVSD_ID", "TRANG_THAI", "NGAY_TAO", "TFA", "CANBO_ID"], ["NGAY_TAO DESC"]);
 const Columns = [
@@ -38,40 +44,78 @@ const Columns = [
     { df: "EMAIL", c: "Email", w: 200, edtm: "email" },
     { df: "DIEN_THOAI", c: "Điện thoại" },
     {
-        df: "RID", c: "Nhóm quyền", w: 150, rq: true, ops: {
-            cellTemplate: async (container, cellInfo) => {
-                // if (childRef.value.editMode === "") {
-                var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
-                const app = createApp(TemplateND, {
-                    nguoidungid: cellInfo.key, doituongid: '', chucnang: dsChucNang.nhomquyen, doituongloai: dsDoiTuong.DM_DANHMUC, multiple: true, required: false, icon: false, mode: m ? '' : 'view', td: 'Nhóm quyền',
-                    callback: function (e) {
-                        const instance = gridRef.value?.instance
-                        instance.refresh();
-                    }
-                });
-                app.mount(container);
-                // }
-            },
-            editCellTemplate: (container, cellInfo) => {
-                var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
-                const app = createApp(EditTemplateNDS, {
-                    nguoidungid: typeof cellInfo.data.ID != "undefined" ? cellInfo.data.ID : 0,
-                    doituongid: '',
-                    chucnang: dsChucNang.nhomquyen,
-                    doituongloai: dsDoiTuong.DM_DANHMUC,
-                    multiple: true,
-                    required: false,
-                    mode: m ? '' : 'view',
-                    modelValue: cellInfo.value,
-                    'onUpdate:modelValue': (val) => {
-                        cellInfo.setValue(val)
-                    }
-
-                });
-                app.mount(container);
-            }
-        }
+        df: "RID", c: "Nhóm quyền", w: 150, rq: true, ct: "RID-cell", slots
+        // ops: {
+        //     cellTemplate: (container, cellInfo) => {
+        //         const mode = user.value.TEN_DANG_NHAP !== cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO === varVaiTro.quantrihethong ? '' : 'view';
+        //         const vnode = h(TemplateND, {
+        //             nguoidungid: cellInfo.key,
+        //             doituongid: '',
+        //             chucnang: dsChucNang.nhomquyen,
+        //             doituongloai: dsDoiTuong.DM_DANHMUC,
+        //             multiple: true,
+        //             required: false,
+        //             icon: false,
+        //             mode,
+        //             td: 'Nhóm quyền',
+        //             callback: () => gridRef.value?.instance.refresh()
+        //         });
+        //         console.log(container);
+        //         render(vnode, container);
+        //     },
+        //     editCellTemplate: (container, cellInfo) => {
+        //         const mode = user.value.TEN_DANG_NHAP !== cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO === varVaiTro.quantrihethong ? '' : 'view';
+        //         const vnode = h(EditTemplateNDS, {
+        //             nguoidungid: cellInfo.data.ID ?? 0,
+        //             doituongid: '',
+        //             chucnang: dsChucNang.nhomquyen,
+        //             doituongloai: dsDoiTuong.DM_DANHMUC,
+        //             multiple: true,
+        //             required: false,
+        //             mode,
+        //             modelValue: cellInfo.value,
+        //             'onUpdate:modelValue': (val) => cellInfo.setValue(val)
+        //         });
+        //         render(vnode, container);
+        //     }
+        // }
     },
+
+    // {
+    //     df: "RID", c: "Nhóm quyền", w: 150, rq: true, ops: {
+    //         cellTemplate: async (container, cellInfo) => {
+    //             // if (childRef.value.editMode === "") {
+    //             var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
+    //             const app = createApp(TemplateND, {
+    //                 nguoidungid: cellInfo.key, doituongid: '', chucnang: dsChucNang.nhomquyen, doituongloai: dsDoiTuong.DM_DANHMUC, multiple: true, required: false, icon: false, mode: m ? '' : 'view', td: 'Nhóm quyền',
+    //                 callback: function (e) {
+    //                     const instance = gridRef.value?.instance
+    //                     instance.refresh();
+    //                 }
+    //             });
+    //             app.mount(container);
+    //             // }
+    //         },
+    //         editCellTemplate: (container, cellInfo) => {
+    //             var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
+    //             const app = createApp(EditTemplateNDS, {
+    //                 nguoidungid: typeof cellInfo.data.ID != "undefined" ? cellInfo.data.ID : 0,
+    //                 doituongid: '',
+    //                 chucnang: dsChucNang.nhomquyen,
+    //                 doituongloai: dsDoiTuong.DM_DANHMUC,
+    //                 multiple: true,
+    //                 required: false,
+    //                 mode: m ? '' : 'view',
+    //                 modelValue: cellInfo.value,
+    //                 'onUpdate:modelValue': (val) => {
+    //                     cellInfo.setValue(val)
+    //                 }
+
+    //             });
+    //             app.mount(container);
+    //         }
+    //     }
+    // },
     {
         df: "COCAUTC", c: "Đơn vị", w: 150, af: false, as: false, ops: {
             cellTemplate: async (container, cellInfo) => {

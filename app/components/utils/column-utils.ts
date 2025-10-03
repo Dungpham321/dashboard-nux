@@ -115,7 +115,7 @@ export const buildColumn = (c: any, op: any = {}) => {
   if (op.editCellTemplate && typeof op.editCellTemplate === "object") {
     const component = op.editCellTemplate;
     col.editCellTemplate = (cellElement: HTMLElement, cellInfo: any) => {
-      if (cellInfo.rowType !== 'data') return;
+      if (cellInfo.rowType !== "data") return;
       const Wrapper = {
         render() {
           return h(component, { data: cellInfo });
@@ -128,7 +128,23 @@ export const buildColumn = (c: any, op: any = {}) => {
   if (typeof op.cellTemplate === "function") {
     col.cellTemplate = op.cellTemplate;
   }
-
+  if (typeof col.cellTemplate === "string") {
+    const slotName = col.cellTemplate;
+    col.cellRender = (cellInfo: any) => {
+      // Ở đây giả sử bạn truyền slots từ ngoài vào buildColumn
+     
+      if (op.slots && op.slots[slotName]) {
+        return op.slots[slotName]({ cellData: cellInfo });
+      }
+      return cellInfo.text;
+    };
+    delete op.cellTemplate;
+  }
+ 
+  // if (typeof op.cellTemplate === "string" || typeof op.editCellTemplate === "string") {
+  //   col["cellTemplate"] = `${col.dataField}-cell`;
+  //   col["editCellTemplate"] = `${col.dataField}-edit`;
+  // }
   // if (op.cellRender && typeof op.cellRender === "object") {
   //   const component = op.cellRender as Component;
   //   col.cellRender = (cellInfo: any, container: HTMLElement) => {
