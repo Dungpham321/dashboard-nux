@@ -11,18 +11,18 @@
     }
   ]" @mouseenter="!isExpanded && (isHovered = true)" @mouseleave="isHovered = false">
     <!-- Logo -->
-    <div :class="['py-8 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-center']">
+    <div :class="['py-2 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-center']">
       <router-link to="/">
         <img v-if="isExpanded || isHovered || isMobileOpen" class="dark:hidden" :src="logo" alt="Logo"
-          width="80" height="30" />
+          width="50" height="50" />
         <img v-if="isExpanded || isHovered || isMobileOpen" class="hidden dark:block" :src="logo"
-          alt="Logo" width="100" height="30" />
+          alt="Logo" width="50" height="50" />
         <img v-else :src="logo" alt="Logo" width="32" height="32"/>
       </router-link>
     </div>
 
     <!-- Menu -->
-    <div class="flex flex-col overflow-y-auto no-scrollbar duration-300 ease-linear">
+    <div class="flex flex-col overflow-y-auto no-scrollbar duration-300 ease-linear mt-8">
       <nav class="mb-6">
         <ul class="flex flex-col gap-4">
           <li v-for="(item, index) in menuGroups" :key="item.NAME">
@@ -141,7 +141,6 @@ import { useSidebar } from "@/composables/useSidebar";
 import { GetData } from "@/composables/GlobalService";
 const route = useRoute();
 const { isExpanded, isMobileOpen, isHovered, openSubmenu } = useSidebar();
-
 const menuGroups = ref([]);
 onMounted(async () => {
   const response = await GetData("Dashboard/MenuAdmin", {});

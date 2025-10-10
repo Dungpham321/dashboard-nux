@@ -37,18 +37,13 @@ const props = defineProps({
   mode: String,
   modelValue: [Array, String, Number]
 })
-
 const emit = defineEmits(['update:modelValue'])
-
 const dataSource = ref([])
 const localValue = ref(props.modelValue ?? (props.multiple ? [] : null))
-
 const isReadOnly = computed(() => props.mode === 'view')
-
 watch(localValue, (val) => {
   emit('update:modelValue', val)
 })
-
 const loadData = async () => {
   const endpoint = props.doituongid ? 'List' : 'ListAccess'
   const response = await GetData(`HeThong/HT_NGUOIDUNG_SD/${endpoint}`, {

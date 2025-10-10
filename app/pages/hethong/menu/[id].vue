@@ -1,6 +1,6 @@
 <template>
     <div v-if="isReady">
-        <BaseDataGrid :data-source="dataSource.data" :key-expr="'ID'" :cols="Columns" :url="'HeThong/HT_MENUITEM'"
+        <BaseDataGrid :data-source="dataSource.data" :key-expr="'ID'" :cols="Columns" :url="'HeThong/HT_MENUITEM'" :deletes="'Delete/'+route.params.id"
             :Title="AccessRights.Title" :New="AccessRights.New" :Edit="AccessRights.Edit" :Delete="AccessRights.Delete"
             :toolbars="toolbarItem" :width="800">
         </BaseDataGrid>

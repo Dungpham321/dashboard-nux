@@ -90,7 +90,11 @@ export const lookUpDisplay = (item: any, title: any) => {
   }
 };
 import { createApp, h, defineComponent, type Component } from "vue";
-export const buildColumn = (c: any, op: any = {}) => {
+export const buildColumn = (
+  c: any,
+  op: any = {},
+  slots?: Record<string, Function>
+) => {
   const col: Record<string, any> = { formItem: {}, editorOptions: {} };
   Object.keys(colMap).forEach((k) => {
     if (c[k] != null) setValueToObject(col, c[k], colMap[k]);
@@ -128,36 +132,6 @@ export const buildColumn = (c: any, op: any = {}) => {
   if (typeof op.cellTemplate === "function") {
     col.cellTemplate = op.cellTemplate;
   }
-  if (typeof col.cellTemplate === "string") {
-    const slotName = col.cellTemplate;
-    col.cellRender = (cellInfo: any) => {
-      // Ở đây giả sử bạn truyền slots từ ngoài vào buildColumn
-     
-      if (op.slots && op.slots[slotName]) {
-        return op.slots[slotName]({ cellData: cellInfo });
-      }
-      return cellInfo.text;
-    };
-    delete op.cellTemplate;
-  }
- 
-  // if (typeof op.cellTemplate === "string" || typeof op.editCellTemplate === "string") {
-  //   col["cellTemplate"] = `${col.dataField}-cell`;
-  //   col["editCellTemplate"] = `${col.dataField}-edit`;
-  // }
-  // if (op.cellRender && typeof op.cellRender === "object") {
-  //   const component = op.cellRender as Component;
-  //   col.cellRender = (cellInfo: any, container: HTMLElement) => {
-  //     const Wrapper = defineComponent({
-  //       render() {
-  //         return h(component, { value: cellInfo.value });
-  //       },
-  //     });
-  //     createApp(Wrapper).mount(container);
-  //   };
-  //   delete op.cellRender;
-  // }
-
   Object.assign(col, op);
   if (c.rq) col.validationRules.push({ type: "required" });
   return col;

@@ -43,7 +43,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, defineExpose, onBeforeUnmount, toRefs } from 'vue'
+import { ref, watch, onMounted, defineExpose, onBeforeUnmount, toRefs, useSlots } from 'vue'
 const selectedRowIndex = ref(-1);
 const editMode = ref("");
 import { useGridState } from '@/composables/useGridState';
@@ -128,6 +128,10 @@ const props = defineProps({
     gridKey: {
         type: String,
         default: "grid"
+    },
+    deletes: {
+        type: String,
+        default:"Delete"
     }
 });
 const { gridRef, gridKey } = useGridState(props.gridKey);
@@ -260,7 +264,7 @@ const toolbarItem = [
                                 }
                             });
                             gridRef.value?.instance?.beginCustomLoading("Đang xử lý ...");
-                            let result = PostData(props.url + "/Delete", { items: JSON.stringify(items) });
+                            let result = PostData(props.url + "/" + props.deletes, { items: JSON.stringify(items) });
                             result.then((response) => {
                                 if (typeof response != "undefined" && response.Data != null && response.Data.length) {
                                     alert(response.Data.join('<br/>'), "Thông báo");
@@ -330,8 +334,9 @@ const toolbarItem = [
         }
     },
 ]
+const slots = useSlots();
 const formColumns = computed(() =>
-    props.cols.map(col => buildColumn(col, col.ops ?? {}))
+    props.cols.map(col => buildColumn(col, col.ops ?? {}, slots))
 );
 defineExpose({
     editMode

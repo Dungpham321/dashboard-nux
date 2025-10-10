@@ -75,7 +75,6 @@ export async function PutData(
   const router = useRoute().fullPath;
   Object.assign(data ?? {}, { url: router.replace(/^\/+/, "") });
   const fullUrl = `${apiUrl}${url}/${encode ? encodeURIComponent(id) : id}`
-  console.log(fullUrl);
   try {
     const response = await $fetch(fullUrl, {
       method: "PUT",
