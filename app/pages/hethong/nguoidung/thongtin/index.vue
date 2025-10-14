@@ -32,7 +32,7 @@ import { useHead } from 'nuxt/app'
 const isLoading = ref(false);
 const isReady = ref(false);
 const formData = reactive({});
-const { showToast } = useToast()
+const { showToast } = useToast();
 const Title = ref(null);
 const childForm = ref(null);
 const childForm1 = ref(null);

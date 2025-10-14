@@ -800,3 +800,9 @@ span.flatpickr-weekday,
  #layout-container {
   position: relative;
 }
+
+.div-link {
+    cursor: pointer;
+    color: #337ab7 !important;
+    text-decoration: none;
+}

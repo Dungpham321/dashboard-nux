@@ -13,7 +13,6 @@ interface IUser {
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig();
   const urlhub = config.public.urlhub;
-  console.log(urlhub);
   const sessionID = useState("sessionID", useGuid);
   const token = useCookie("token");
   const currentUser = useCookie<IUser | null>("user");
@@ -36,8 +35,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       await connection.start();
       signalrConnect.value = true;
       reconnectCount.value = 0;
-      console.log("SignalR connected");
-      // Gửi UserLogin sau khi kết nối thành công
       if (currentUser.value) {
         await send("UserLogin");
       }
@@ -45,7 +42,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       console.error("SignalR connect failed:", err);
       signalrConnect.value = false;
       reconnectCount.value++;
-      // Sau 1 lần reconnect mà vẫn fail → logout giống Angular
       if (currentUser.value && reconnectCount.value >= 2) {
         const { showToast } = useToast();
         logout();
@@ -71,7 +67,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         10000
       );
     } else {
-      // Thử khởi động lại kết nối sau 5 giây
       setTimeout(startConnection, 5000);
     }
   });
@@ -87,7 +82,6 @@ export default defineNuxtPlugin((nuxtApp) => {
         );
       else
         await connection.invoke(action, currentUser.value.ID, sessionID.value);
-      console.log(`Sent ${action}`);
     } catch (e) {
       console.error(`Failed to send ${action}`, e);
     }
@@ -105,15 +99,6 @@ export default defineNuxtPlugin((nuxtApp) => {
   const onMessage = (action: string, callback: (msg: any) => void) => {
     connection.on(action, callback);
   };
-
-  //   const router = useRouter();
-  //   router.afterEach((to) => {
-  //     console.log(to);
-  //     setTimeout(() => {
-  //       sendNone("ChangeUrl", to.fullPath);
-  //     }, 500);
-  //   });
-  // Bắt đầu kết nối
   startConnection();
 
   nuxtApp.provide("signalr", {

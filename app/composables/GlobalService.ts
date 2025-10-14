@@ -1,6 +1,7 @@
 import CustomStore from "devextreme/data/custom_store";
 import notify from "devextreme/ui/notify";
 import { alert } from "devextreme/ui/dialog";
+import { ref, onBeforeMount, nextTick, watch, h, render } from 'vue';
 import { ThongBao, TypeToast } from "~/components/enums/ThongBao";
 import "devextreme/bundles/dx.all";
 export async function login(url: string, formdata: object) {
@@ -75,6 +76,7 @@ export async function PutData(
   const router = useRoute().fullPath;
   Object.assign(data ?? {}, { url: router.replace(/^\/+/, "") });
   const fullUrl = `${apiUrl}${url}/${encode ? encodeURIComponent(id) : id}`;
+  console.log(encodeURIComponent(id));
   try {
     const response = await $fetch(fullUrl, {
       method: "PUT",
@@ -277,7 +279,8 @@ export function DataSource(u: any, k: any, f: any, s: any, exOps = {}) {
         key_url = encodeURIComponent(key_url);
       }
       op.bu(key, values);
-      let result: any = await PutData(u + op.uu + "/" + key_url, values);
+      
+      let result: any = await PutData(u + op.uu, key_url, values, false);
       return result;
     },
     async insert(values) {
@@ -404,3 +407,30 @@ export const useGuid = () => {
   if (!(window as any).DevExpress?.data) return crypto.randomUUID?.() || String(Date.now());
   return new (window as any).DevExpress.data.Guid().toString();
 };
+export function colSTT(fx = false){
+    var storeSTT:any = [];
+    return {
+        n: "STT", c: "STT", w: 50, as: false, af: false, fv: false, fx: fx, vi: 0, a: 'center',
+        ct: function (cellElement:any, cellInfo: any) {
+            const nuxtApp = useNuxtApp();
+            render(null, cellElement);
+            var step = cellInfo.component.pageIndex() * cellInfo.component.pageSize();
+            const app = h(
+                "span",
+                cellInfo.row.dataIndex + 1 + step
+            );
+            app.appContext = nuxtApp.vueApp._context;
+            render(app, cellElement)
+        },
+        ccc: function (rowData:any) {
+            var stt = 1;
+            if (storeSTT.indexOf(rowData.ID) < 0) {
+                stt = storeSTT.length + 1;
+                storeSTT.push(rowData.ID);
+            } else {
+                stt = storeSTT.indexOf(rowData.ID) + 1;
+            }
+            return stt;
+        }
+    };
+}

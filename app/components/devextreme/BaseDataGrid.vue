@@ -45,7 +45,8 @@
 <script setup>
 import { ref, watch, onMounted, defineExpose, onBeforeUnmount, toRefs, useSlots } from 'vue'
 const selectedRowIndex = ref(-1);
-const editMode = ref("");
+const editMode = ref(null);
+const currentRow = ref(null);
 import { useGridState } from '@/composables/useGridState';
 import {
     DxDataGrid,
@@ -125,13 +126,17 @@ const props = defineProps({
         type: Boolean,
         default: true
     },
+    Copy: {
+        type: Boolean,
+        default: false
+    },
     gridKey: {
         type: String,
         default: "grid"
     },
     deletes: {
         type: String,
-        default:"Delete"
+        default: "Delete"
     }
 });
 const { gridRef, gridKey } = useGridState(props.gridKey);
@@ -161,16 +166,21 @@ function selectedChanged(e) {
     if (e.selectedRowKeys.length > 0) {
         const index = e.component.getRowIndexByKey(e.selectedRowKeys[0]);
         selectedRowIndex.value = index;
+        let s = e.selectedRowsData;
+        let data = s[Object.keys(s)[Object.keys(s).length - 1]];
+        currentRow.value = data;
         updateToolbarItems({
             myGridEditRow: { disabled: false },
-            myGridDeleteRow: { disabled: false }
+            myGridDeleteRow: { disabled: false },
+            myGridCopy: { disabled: false }
         });
-
     } else {
         selectedRowIndex.value = -1;
+        currentRow.value = null;
         updateToolbarItems({
             myGridEditRow: { disabled: true },
-            myGridDeleteRow: { disabled: true }
+            myGridDeleteRow: { disabled: true },
+            myGridCopy: { disabled: true }
         });
     }
 }
@@ -186,6 +196,14 @@ function editRow() {
     if (gridInstance && selectedRowIndex.value >= 0) {
         editMode.value = "edit";
         gridInstance.editRow(selectedRowIndex.value);
+        gridInstance.deselectAll();
+    }
+}
+function copyRow() {
+    const gridInstance = gridRef.value?.instance;
+    if (gridInstance && selectedRowIndex.value >= 0) {
+        editMode.value = "copy";
+        gridInstance.addRow();
         gridInstance.deselectAll();
     }
 }
@@ -311,9 +329,9 @@ const toolbarItem = [
             icon: 'copy',
             hint: 'Sao chép',
             disabled: selectedRowIndex.value === -1,
-            visible: false,
+            visible: props.Copy,
             onClick: function () {
-
+                copyRow();
             }
         }
     },
@@ -339,6 +357,7 @@ const formColumns = computed(() =>
     props.cols.map(col => buildColumn(col, col.ops ?? {}, slots))
 );
 defineExpose({
-    editMode
+    editMode,
+    currentRow
 })
 </script>
