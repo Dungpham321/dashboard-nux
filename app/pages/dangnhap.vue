@@ -218,7 +218,7 @@ const handleSubmit = async () => {
     if (loginData != null) {
         const token = useCookie('token');
         const user = useCookie('user');
-        user.value = JSON.stringify({ TEN_DANG_NHAP: loginData.TEN_DANG_NHAP, EMAIL: loginData.EMAIL, DVQL_ID: loginData.DVQL_ID});
+        user.value = JSON.stringify({ID:loginData.ID, TEN_DANG_NHAP: loginData.TEN_DANG_NHAP, EMAIL: loginData.EMAIL, DVQL_ID: loginData.DVQL_ID});
         token.value = loginData.accessToken;
         showToast(ThongBao.login, TypeToast.Success);
         navigateTo('/');

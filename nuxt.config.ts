@@ -22,6 +22,7 @@ export default defineNuxtConfig({
   plugins: [
     { src: "~/plugins/jsvectormap.client.ts", mode: "client" },
     {src: "~/plugins/fontawesome.client.ts", mode:"client"},
+    {src: "~/plugins/signalr.client.ts", mode: "client"}
   ],
   devtools: { enabled: true },
   // ssr: true,
@@ -34,6 +35,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_URL_API || "",
+      urlhub: process.env.URL_HUB_API || ""
     },
   }
 });

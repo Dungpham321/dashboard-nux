@@ -12,11 +12,12 @@ definePageMeta({
 });
 import { ref, onMounted, onBeforeMount, nextTick, watch, createApp, h } from 'vue'
 import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
-import { DataSource, DataSourceP, useToolbarButton } from '@/composables/GlobalService';
+import { DataSource, DataSourceP, useToolbarButton, useToast} from '@/composables/GlobalService';
 import { dsTrangThai } from '~/components/enums/TrangThai';
 import TinymceEditor from '~/components/lib/TinymceEditor.vue';
 import { confirm } from 'devextreme/ui/dialog';
 import { useHead } from 'nuxt/app'
+import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 
 const FNOI_DUNG = ref('');
 const isReady = ref(false);
@@ -116,9 +117,10 @@ watch(isReady, (ready) => {
 
     }
 })
+const { showToast } = useToast();
 //update trang thái
 const PostTrangThai = async (trangthai) => {
-    const instance = gridRef.value?.instance
+    const instance = baseGridRef.value?.instance
     const itemsSelected = instance.getSelectedRowsData();
     if (itemsSelected.length) {
         const actionText = trangthai === 2 ? 'Duyệt' : 'Từ chối';

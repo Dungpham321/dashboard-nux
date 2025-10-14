@@ -2,7 +2,7 @@ import CustomStore from "devextreme/data/custom_store";
 import notify from "devextreme/ui/notify";
 import { alert } from "devextreme/ui/dialog";
 import { ThongBao, TypeToast } from "~/components/enums/ThongBao";
-
+import "devextreme/bundles/dx.all";
 export async function login(url: string, formdata: object) {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiBase;
@@ -74,7 +74,7 @@ export async function PutData(
   const apiUrl = config.public.apiBase;
   const router = useRoute().fullPath;
   Object.assign(data ?? {}, { url: router.replace(/^\/+/, "") });
-  const fullUrl = `${apiUrl}${url}/${encode ? encodeURIComponent(id) : id}`
+  const fullUrl = `${apiUrl}${url}/${encode ? encodeURIComponent(id) : id}`;
   try {
     const response = await $fetch(fullUrl, {
       method: "PUT",
@@ -373,3 +373,34 @@ export function useToolbarButton(toolbarItem: any) {
 
   return { addToolbarButton };
 }
+export const useDomain = () => {
+  const url = useRequestURL();
+  const port =
+    url.port && url.port !== "80" && url.port !== "443" ? `:${url.port}` : "";
+  return `${url.protocol}//${url.hostname}${port}`;
+};
+export function logout(url = "/dangnhap"){
+  const router = useRouter();
+  const route = useRoute();
+  const path = route.path;
+  const token = useCookie("token");
+  const user = useCookie("user");
+  if (path !== "/hethong/dangnhap" &&path !== "/hethong/dangxuat" &&path !== "/404" &&path !== "/401") {
+   return;
+  }
+  // Xóa thông tin user
+  user.value = null;
+  token.value = null;
+  // Điều hướng
+  router.push(url);
+
+  // Reload lại nếu có popup của DevExtreme
+  setTimeout(() => {
+    window.location.reload();
+  }, 1000);
+};
+export const useGuid = () => {
+  if (typeof window === "undefined") return "";
+  if (!(window as any).DevExpress?.data) return crypto.randomUUID?.() || String(Date.now());
+  return new (window as any).DevExpress.data.Guid().toString();
+};
