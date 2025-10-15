@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "composite": true,
     "types": ["nuxt"],
     "typeRoots": ["./node_modules/@types", "./types"]
   },

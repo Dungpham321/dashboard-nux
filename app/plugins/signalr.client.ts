@@ -40,9 +40,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   async function startConnection() {
     try {
-      console.log("connecting...");
       await connection.start();
-      console.log("SignalR connected");
       signalrConnect.value = true;
       reconnectCount.value = 0;
       lastAlive = Date.now();
