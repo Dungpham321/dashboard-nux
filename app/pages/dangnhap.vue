@@ -147,36 +147,25 @@
                                             </div>
                                         </div>
                                     </form>
-                                    <!-- <div class="mt-5">
-                  <p
-                    class="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start"
-                  >
-                    chưa có tài khoản?
-                    <router-link
-                      to="/signup"
-                      class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                      >Sign Up</router-link
-                    >
-                  </p>
-                </div> -->
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div
-                        class="relative items-center hidden w-full h-full lg:w-1/2 bg-brand-950 dark:bg-white/5 lg:grid">
+                    <div class="relative items-center hidden w-full h-full lg:w-1/2 bg-brand-950 dark:bg-white/5 lg:grid">
                         <div class="flex items-center justify-center z-1">
                             <common-grid-shape />
                             <div class="flex flex-col items-center max-w-xs">
                                 <router-link to="/" class="block mb-4">
-                                    <img width="{231}" height="{48}" src="/images/logo/auth-logo.svg" alt="Logo" />
+                                    <img width="150" height="150" src="/images/quochuy.png" alt="Logo" />
                                 </router-link>
-                                <p class="text-center text-gray-400 dark:text-white/60">
-                                    Free and Open-Source Tailwind CSS Admin Dashboard Template
-                                </p>
+                                <div class="text-center text-gray-400 dark:text-white/60 w-max">
+                                    <p v-html="Title"></p>
+                                </div>
                             </div>
                         </div>
                     </div>
+                     <a v-if="zalolink" :href="zalolink" target="_blank" class="link-hoptrozalo"><i class="fa fa-comment-dots"></i> Nhóm hỗ trợ</a>
+                     <a v-if="zalophone" :href="`tel:${zalophone}`" class="link-hoptrozalo link-hotrodienthoai"><i class="fa fa-phone"></i> {{zalophone}}</a>
                 </div>
             </div>
         </FullScreenLayout>
@@ -188,7 +177,7 @@ definePageMeta({
     middleware: ['auth']
 });
 import { ref, onMounted } from 'vue'
-import { login } from '@/composables/GlobalService'
+import { login, GetData } from '@/composables/GlobalService'
 import CommonGridShape from '@/components/common/CommonGridShape.vue'
 import FullScreenLayout from '@/components/layout/FullScreenLayout.vue'
 import { useCookie } from '#app';
@@ -196,12 +185,21 @@ import { useToast } from '@/composables/GlobalService'
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 import { encodeBase64 } from '~/components/utils/Base64';
 import CustomLoading from '~/components/devextreme/CustomLoading.vue';
-
+import { getSignalR } from "~/plugins/signalr.client";
+interface Idatalogin {
+    Title: string,
+    DVQL_ID: number,
+    DVSD_ID: number
+}
 const ten_dang_nhap = ref('')
 const mat_khau = ref('')
 const isLoading = ref(false);
 const showPassword = ref(false);
 const keepLoggedIn = ref(false);
+const zalolink = ref(null);
+const zalophone = ref(null);
+
+const Title = ref<string | null>(null)
 const { showToast } = useToast();
 const togglePasswordVisibility = () => {
     showPassword.value = !showPassword.value
@@ -218,15 +216,35 @@ const handleSubmit = async () => {
     if (loginData != null) {
         const token = useCookie('token');
         const user = useCookie('user');
-        user.value = JSON.stringify({ TEN_DANG_NHAP: loginData.TEN_DANG_NHAP, EMAIL: loginData.EMAIL, DVQL_ID: loginData.DVQL_ID});
+        user.value = JSON.stringify({ ID: loginData.ID, TEN_DANG_NHAP: loginData.TEN_DANG_NHAP, EMAIL: loginData.EMAIL, DVQL_ID: loginData.DVQL_ID });
         token.value = loginData.accessToken;
         showToast(ThongBao.login, TypeToast.Success);
         navigateTo('/');
         isLoading.value = false;
     } else {
-        console.log(result);
         showToast(result.Data.Msg, TypeToast.Error);
         isLoading.value = false;
     }
 }
+const datalogin = useCookie<Idatalogin | null>('datalogin');
+onMounted(async () => {
+    const signalr = getSignalR();
+    if (signalr) {
+        await signalr.onMessage("url", function (data: any) {
+            if (typeof data.Title !== "undefined") {
+                datalogin.value = {
+                    Title: data.Title,
+                    DVQL_ID: data.DVQL_ID,
+                    DVSD_ID: data.DVSD_ID
+                };
+            }
+        });
+    }
+    const parsed = datalogin.value ? datalogin.value : null;
+    Title.value = parsed?.Title || null;
+    GetData("HeThong/HT_DANGNHAP/Info",{DVQL_ID: parsed?.DVQL_ID}).then((response: any) =>{
+        zalolink.value = response.Data.zalolink;
+        zalophone.value = response.Data.zalophone;
+    });
+});
 </script>

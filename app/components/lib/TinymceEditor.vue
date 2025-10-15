@@ -32,16 +32,12 @@ function updateValue(val) {
 
 // API Key
 const apiKey = 'syv6kw0zlejhabtefxyqoo61b2cic3b26xxxg4zny694ncim'
-
 // Cấu hình TinyMCE
 const defaultInit = {
   toolbar_mode: 'sliding',
   plugins: [
     'anchor', 'autolink', 'charmap', 'codesample', 'emoticons', 'link', 'lists', 'media',
-    'searchreplace', 'table', 'visualblocks', 'wordcount', 'checklist', 'mediaembed',
-    'casechange', 'formatpainter', 'pageembed', 'a11ychecker', 'mentions',
-    'tableofcontents', 'footnotes', 'mergetags', 'autocorrect', 'typography',
-    'inlinecss', 'markdown'
+    'searchreplace', 'table', 'visualblocks', 'wordcount'
   ],
   toolbar:
     'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link media table mergetags | addcomment showcomments | a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',

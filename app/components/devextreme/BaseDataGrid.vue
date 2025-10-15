@@ -1,43 +1,25 @@
 <template>
     <div class='content flex flex-col h-[90vh] max-h-[85vh] overflow-hidden'>
-        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle" >
-            {{ props.Title }}
+        <div class='Title_content text-[22px] mb-4 shrink-0' v-show="visibleTitle">
+            {{ Title }}
         </div>
         <div class='flex-grow overflow-auto'>
-            <DxDataGrid 
-                ref="gridRef"
-                :key="gridKey"
-                :data-source="dataSource" 
-                :show-borders="true" 
-                :column-auto-width="true"
-                :allow-column-reordering="true" 
-                :show-column-lines="true" 
-                :show-row-lines="true"
-                :row-alternation-enabled="false" 
-                 width="100%" height="100%" 
-                :remote-operations="true"
-                :focused-row-enabled="false" 
-                :sync-lookup-filter-values="false" 
-                :word-wrap-enabled="true"
-                :two-way-binding-enabled="true" 
-                :repaint-changes-only="true" 
-                :allow-column-resizing="true"
-                @exporting="onExporting" 
-                @toolbar-preparing="onToolbarPreparing" 
-                @selection-changed="selectedChanged"
-                @row-updated="onRowUpdated"
-                @row-inserted="onRowInsert" 
-                @init-new-row="onInitNewRow"
-                @editing-start="onEditingStart"
-                @edit-canceled="onCancel"
-                >
+            <DxDataGrid ref="gridRef" :key="gridKey" :data-source="dataSource" :show-borders="true"
+                :column-auto-width="true" :allow-column-reordering="true" :show-column-lines="true"
+                :show-row-lines="true" :row-alternation-enabled="false" width="100%" height="100%"
+                :remote-operations="true" :focused-row-enabled="false" :sync-lookup-filter-values="false"
+                :word-wrap-enabled="true" :two-way-binding-enabled="true" :repaint-changes-only="true"
+                :allow-column-resizing="true" @exporting="onExporting" @toolbar-preparing="onToolbarPreparing"
+                @selection-changed="selectedChanged" @row-updated="onRowUpdated" @row-inserted="onRowInsert"
+                @init-new-row="onInitNewRow" @editing-start="onEditingStart" @edit-canceled="onCancel">
                 <!-- Cột động -->
                 <template v-for="(col, index) in formColumns" :key="col.df || index">
-                    <DxColumn v-bind="col" />
+                    <DxColumn v-bind="col"></DxColumn>
                 </template>
                 <!-- Paging -->
-                <DxPaging :enabled="true" :page-size="20"/>
-                <DxPager :visible="true" :show-page-size-selector="true" :allowed-page-sizes="allowedPageSizes" :display-mode="'compact'"/>
+                <DxPaging :enabled="true" :page-size="20" />
+                <DxPager :visible="true" :show-page-size-selector="true" :allowed-page-sizes="allowedPageSizes"
+                    :display-mode="'compact'" />
                 <!-- Selection -->
                 <DxSelection :mode="selectionMode" select-all-mode="allPages" show-check-boxes-mode="onClick" />
                 <!-- Search -->
@@ -61,9 +43,10 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, defineExpose, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, defineExpose, onBeforeUnmount, toRefs, useSlots } from 'vue'
 const selectedRowIndex = ref(-1);
-const editMode = ref("");
+const editMode = ref(null);
+const currentRow = ref(null);
 import { useGridState } from '@/composables/useGridState';
 import {
     DxDataGrid,
@@ -76,7 +59,9 @@ import {
     DxForm,
     DxExport,
     DxLoadPanel,
-    DxColumn
+    DxColumn,
+    DxToolbar,
+    DxItem
 } from 'devextreme-vue/data-grid'
 import { confirm } from 'devextreme/ui/dialog';
 import { buildColumn } from '@/components/utils/column-utils'
@@ -141,13 +126,20 @@ const props = defineProps({
         type: Boolean,
         default: true
     },
-    gridKey:{
+    Copy: {
+        type: Boolean,
+        default: false
+    },
+    gridKey: {
         type: String,
-        default:"grid"
+        default: "grid"
+    },
+    deletes: {
+        type: String,
+        default: "Delete"
     }
 });
 const { gridRef, gridKey } = useGridState(props.gridKey);
-
 function onExporting(e) {
     // xử lý xuất file
 }
@@ -161,8 +153,8 @@ function onRowUpdated(e) {
     if (e.component.option('editing.mode') === 'popup') {
         showToast(ThongBao.Sua, TypeToast.Success);
     }
-     e.component.refresh();
-   
+    e.component.refresh();
+
 }
 function onRowInsert(e) {
     if (e.component.option('editing.mode') === 'popup') {
@@ -174,16 +166,21 @@ function selectedChanged(e) {
     if (e.selectedRowKeys.length > 0) {
         const index = e.component.getRowIndexByKey(e.selectedRowKeys[0]);
         selectedRowIndex.value = index;
+        let s = e.selectedRowsData;
+        let data = s[Object.keys(s)[Object.keys(s).length - 1]];
+        currentRow.value = data;
         updateToolbarItems({
             myGridEditRow: { disabled: false },
-            myGridDeleteRow: { disabled: false }
+            myGridDeleteRow: { disabled: false },
+            myGridCopy: { disabled: false }
         });
-
     } else {
         selectedRowIndex.value = -1;
+        currentRow.value = null;
         updateToolbarItems({
             myGridEditRow: { disabled: true },
-            myGridDeleteRow: { disabled: true }
+            myGridDeleteRow: { disabled: true },
+            myGridCopy: { disabled: true }
         });
     }
 }
@@ -199,6 +196,14 @@ function editRow() {
     if (gridInstance && selectedRowIndex.value >= 0) {
         editMode.value = "edit";
         gridInstance.editRow(selectedRowIndex.value);
+        gridInstance.deselectAll();
+    }
+}
+function copyRow() {
+    const gridInstance = gridRef.value?.instance;
+    if (gridInstance && selectedRowIndex.value >= 0) {
+        editMode.value = "copy";
+        gridInstance.addRow();
         gridInstance.deselectAll();
     }
 }
@@ -226,7 +231,7 @@ function updateToolbarItems(updates) {
         }
     });
 }
-function onCancel(e){
+function onCancel(e) {
     editMode.value = "";
 }
 const toolbarItem = [
@@ -277,7 +282,7 @@ const toolbarItem = [
                                 }
                             });
                             gridRef.value?.instance?.beginCustomLoading("Đang xử lý ...");
-                            let result = PostData(props.url + "/Delete", { items: JSON.stringify(items) });
+                            let result = PostData(props.url + "/" + props.deletes, { items: JSON.stringify(items) });
                             result.then((response) => {
                                 if (typeof response != "undefined" && response.Data != null && response.Data.length) {
                                     alert(response.Data.join('<br/>'), "Thông báo");
@@ -324,9 +329,9 @@ const toolbarItem = [
             icon: 'copy',
             hint: 'Sao chép',
             disabled: selectedRowIndex.value === -1,
-            visible: false,
+            visible: props.Copy,
             onClick: function () {
-
+                copyRow();
             }
         }
     },
@@ -347,10 +352,12 @@ const toolbarItem = [
         }
     },
 ]
+const slots = useSlots();
 const formColumns = computed(() =>
-  props.cols.map(col => buildColumn(col, col.ops ?? {}))
+    props.cols.map(col => buildColumn(col, col.ops ?? {}, slots))
 );
 defineExpose({
-  editMode
+    editMode,
+    currentRow
 })
 </script>

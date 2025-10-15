@@ -1,7 +1,20 @@
 <template>
     <CustomLoading :visible="isLoading" />
-    <BaseForm v-if="isReady" :formData="formData" :formItems="userFormConfig" :formOptions="formOption" :Title="Title"
-        ref="childForm" />
+    <div class="Title_content text-[22px] mb-1.5" v-if="Title != ''">
+        <h4>{{ Title }}</h4>
+    </div>
+    <div class="flex w-full justify-between">
+        <div class="formTT w-[60%]">
+            <BaseForm v-if="isReady" :formData="formData" :formItems="userFormConfig" :formOptions="formOption"
+                :Title="''" ref="childForm">
+            </BaseForm>
+        </div>
+        <div class="formMK w-[40%] ml-5">
+            <BaseForm v-if="isReady" :formData="formData" :formItems="userFormConfigMK" :formOptions="formOption"
+                :Title="''" ref="childForm1" />
+        </div>
+    </div>
+
 </template>
 <script setup>
 definePageMeta({
@@ -19,9 +32,10 @@ import { useHead } from 'nuxt/app'
 const isLoading = ref(false);
 const isReady = ref(false);
 const formData = reactive({});
-const { showToast } = useToast()
+const { showToast } = useToast();
 const Title = ref(null);
-const childForm = ref(null)
+const childForm = ref(null);
+const childForm1 = ref(null);
 
 const AccessData = async () => {
     const check = await checkAccess("HeThong/HT_NGUOIDUNG/AccessEdit");
@@ -41,7 +55,8 @@ onBeforeMount(() => {
 watch(isReady, (ready) => {
     if (ready) {
         nextTick(() => {
-            const instance = childForm.value?.formInstance
+            const instance = childForm.value?.formInstance;
+            const instance1 = childForm1.value?.formInstance
             if (instance) {
 
             } else {
@@ -52,7 +67,7 @@ watch(isReady, (ready) => {
     }
 });
 const formOption = {
-    colCount: 2,
+    colCount: 1,
     labelLocation: 'left',
 }
 const userFormConfig = [
@@ -107,7 +122,10 @@ const userFormConfig = [
                 }
             }
         ]
-    },
+    }
+]
+//
+const userFormConfigMK = [
     {
         it: 'group',
         c: 'Thay đổi mật khẩu',
@@ -145,16 +163,20 @@ const userFormConfig = [
             {
                 it: 'button', ha: 'right', bt: 'Thay đổi', bi: 'save', bus: true, bty: 'success',
                 bo: function (e) {
-                    isLoading.value = true;
-                    PutData("HeThong/HT_NGUOIDUNG", "Pass", formData).then((response) => {
-                        showToast("Thay đổi mật khẩu thành công", TypeToast.Success);
-                        formData.MatKhauCu = "";
-                        formData.MatKhauMoi = "";
-                        formData.NhapLaiMatKhau = "";
-                        const instance = childForm.value?.formInstance
-                        instance.repaint();
-                        isLoading.value = false;
-                    });
+                    var result = e.validationGroup.validate();
+                    if (result.isValid) {
+                        isLoading.value = true;
+                        PutData("HeThong/HT_NGUOIDUNG", "Pass", formData).then((response) => {
+                            showToast("Thay đổi mật khẩu thành công", TypeToast.Success);
+                            formData.MatKhauCu = "";
+                            formData.MatKhauMoi = "";
+                            formData.NhapLaiMatKhau = "";
+                            const instance = childForm1.value?.formInstance
+                            instance.repaint();
+                            isLoading.value = false;
+                        });
+                    }
+
                 }
             }
         ]

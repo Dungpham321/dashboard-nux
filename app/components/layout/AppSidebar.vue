@@ -11,18 +11,18 @@
     }
   ]" @mouseenter="!isExpanded && (isHovered = true)" @mouseleave="isHovered = false">
     <!-- Logo -->
-    <div :class="['py-8 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-center']">
-      <router-link to="/">
+    <div :class="['py-2 flex', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-center']">
+      <NuxtLink to="/">
         <img v-if="isExpanded || isHovered || isMobileOpen" class="dark:hidden" :src="logo" alt="Logo"
-          width="80" height="30" />
+          width="50" height="50" />
         <img v-if="isExpanded || isHovered || isMobileOpen" class="hidden dark:block" :src="logo"
-          alt="Logo" width="100" height="30" />
+          alt="Logo" width="50" height="50" />
         <img v-else :src="logo" alt="Logo" width="32" height="32"/>
-      </router-link>
+      </NuxtLink>
     </div>
 
     <!-- Menu -->
-    <div class="flex flex-col overflow-y-auto no-scrollbar duration-300 ease-linear">
+    <div class="flex flex-col overflow-y-auto no-scrollbar duration-300 ease-linear mt-8">
       <nav class="mb-6">
         <ul class="flex flex-col gap-4">
           <li v-for="(item, index) in menuGroups" :key="item.NAME">
@@ -45,7 +45,7 @@
               ]" />
             </button>
 
-            <router-link v-else-if="item.HREF" :to="'/' + item.HREF" :class="[
+            <NuxtLink v-else-if="item.HREF" :to="'/' + item.HREF" :class="[
               'menu-item group',
               {
                 'menu-item-active': isActive(item.HREF),
@@ -56,7 +56,7 @@
                 <DynamicIcon :name="item.ICON" prefix="fas" />
               </span>
               <span v-if="isExpanded || isHovered || isMobileOpen" class="menu-item-text">{{ item.NAME }}</span>
-            </router-link>
+            </NuxtLink>
 
             <!-- Cấp 2 + Cấp 3 -->
             <transition @enter="startTransition" @after-enter="endTransition" @before-leave="startTransition"
@@ -84,7 +84,7 @@
                         <div v-show="isSubmenuOpen(1, subItem.NAME)">
                           <ul class="mt-2 space-y-1 ml-6">
                             <li v-for="subSubItem in subItem.Nodes" :key="subSubItem.NAME">
-                              <router-link v-if="subSubItem.HREF" :to="'/' + subSubItem.HREF" :class="[
+                              <NuxtLink v-if="subSubItem.HREF" :to="'/' + subSubItem.HREF" :class="[
                                 'menu-dropdown-item',
                                 {
                                   'menu-dropdown-item-active': isActive(subSubItem.HREF),
@@ -92,14 +92,14 @@
                                 }
                               ]">
                                 {{ subSubItem.NAME }}
-                              </router-link>
+                              </NuxtLink>
                             </li>
                           </ul>
                         </div>
                       </transition>
                     </div>
                     <!-- Nếu không có cấp 3 -->
-                    <router-link v-else-if="subItem.HREF" :to="'/' + subItem.HREF" :class="[
+                    <NuxtLink v-else-if="subItem.HREF" :to="'/' + subItem.HREF" :class="[
                       'menu-dropdown-item',
                       {
                         'menu-dropdown-item-active': isActive(subItem.HREF),
@@ -107,7 +107,7 @@
                       }
                     ]">
                       {{ subItem.NAME }}
-                    </router-link>
+                    </NuxtLink>
                   </li>
                 </ul>
               </div>
@@ -141,7 +141,6 @@ import { useSidebar } from "@/composables/useSidebar";
 import { GetData } from "@/composables/GlobalService";
 const route = useRoute();
 const { isExpanded, isMobileOpen, isHovered, openSubmenu } = useSidebar();
-
 const menuGroups = ref([]);
 onMounted(async () => {
   const response = await GetData("Dashboard/MenuAdmin", {});

@@ -90,7 +90,11 @@ export const lookUpDisplay = (item: any, title: any) => {
   }
 };
 import { createApp, h, defineComponent, type Component } from "vue";
-export const buildColumn = (c: any, op: any = {}) => {
+export const buildColumn = (
+  c: any,
+  op: any = {},
+  slots?: Record<string, Function>
+) => {
   const col: Record<string, any> = { formItem: {}, editorOptions: {} };
   Object.keys(colMap).forEach((k) => {
     if (c[k] != null) setValueToObject(col, c[k], colMap[k]);
@@ -115,7 +119,7 @@ export const buildColumn = (c: any, op: any = {}) => {
   if (op.editCellTemplate && typeof op.editCellTemplate === "object") {
     const component = op.editCellTemplate;
     col.editCellTemplate = (cellElement: HTMLElement, cellInfo: any) => {
-      if (cellInfo.rowType !== 'data') return;
+      if (cellInfo.rowType !== "data") return;
       const Wrapper = {
         render() {
           return h(component, { data: cellInfo });
@@ -128,20 +132,6 @@ export const buildColumn = (c: any, op: any = {}) => {
   if (typeof op.cellTemplate === "function") {
     col.cellTemplate = op.cellTemplate;
   }
-
-  // if (op.cellRender && typeof op.cellRender === "object") {
-  //   const component = op.cellRender as Component;
-  //   col.cellRender = (cellInfo: any, container: HTMLElement) => {
-  //     const Wrapper = defineComponent({
-  //       render() {
-  //         return h(component, { value: cellInfo.value });
-  //       },
-  //     });
-  //     createApp(Wrapper).mount(container);
-  //   };
-  //   delete op.cellRender;
-  // }
-
   Object.assign(col, op);
   if (c.rq) col.validationRules.push({ type: "required" });
   return col;

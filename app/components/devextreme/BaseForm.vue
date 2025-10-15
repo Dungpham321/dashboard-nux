@@ -1,37 +1,48 @@
 <template>
   <div class="form">
-    <div class="Title_content text-[22px] mb-1.5" v-if="Title != ''">
+    <div class="Title_content text-[22px] mb-1.5" v-if="Title">
       <h4>{{ Title }}</h4>
     </div>
+
     <div class="content-form">
-      <DxForm @initialized="saveInstance" :formData="formData" :items="builtItems" v-bind="finalOptions"/>
+      <DxForm
+        ref="dxFormRef"
+        :formData="formData"
+        :items="builtItems"
+        v-bind="finalOptions"
+        @initialized="onInitialized"
+        :validationGroup="validationGroup"
+      />
     </div>
   </div>
-
 </template>
 
 <script setup>
-import { DxForm } from 'devextreme-vue/form'
-import {ref,  computed, defineExpose } from 'vue'
-import { buildFormItem, createFormOptions } from '@/components/utils/column-form-utils'
+import { DxForm } from "devextreme-vue/form";
+import { ref, computed, defineExpose } from "vue";
+import { buildFormItem, createFormOptions } from "@/components/utils/column-form-utils";
 
-// Props nhận từ component cha
 const props = defineProps({
   Title: { type: String, default: "" },
   formData: { type: Object, required: true },
   formItems: { type: Array, required: true },
-  formOptions: { type: Object, default: () => ({}) }
-})
-// Dựng items từ cấu hình ngắn gọn
-const builtItems = computed(() => props.formItems.map(buildFormItem))
-// Gộp options mặc định + override
-const finalOptions = computed(() => createFormOptions(props.formOptions))
+  formOptions: { type: Object, default: () => ({}) },
+});
+
+const builtItems = computed(() => props.formItems.map(buildFormItem));
+const finalOptions = computed(() => createFormOptions(props.formOptions));
+
+const dxFormRef = ref(null);
 const formInstance = ref(null);
-function saveInstance(e) {
-  formInstance.value = e.component // Đây là instance thật của DxForm
-}
 
-defineExpose({ formInstance }) 
-
-
+const onInitialized = (e) => {
+  formInstance.value = e.component;
+};
+const validationGroup = `form-${Math.random().toString(36).substring(2, 9)}`;
+// ✅ expose instance rõ ràng để cha gọi được
+defineExpose({
+  getInstance: () => formInstance.value,
+  formInstance,
+  validationGroup
+});
 </script>

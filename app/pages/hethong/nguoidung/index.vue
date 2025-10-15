@@ -2,7 +2,9 @@
     <div v-if="isReady">
         <BaseDataGrid ref="childRef" :grid-key="grid" :data-source="dataSource.data" :key-expr="'ID'" :cols="Columns"
             :url="'HeThong/HT_NGUOIDUNG'" :Title="AccessRights.Title" :New="AccessRights.New" :Edit="AccessRights.Edit"
-            :Delete="AccessRights.Delete" :toolbars="toolbarItem" />
+            :Delete="AccessRights.Delete" :toolbars="toolbarItem">
+        </BaseDataGrid>
+
     </div>
 </template>
 <script setup>
@@ -10,7 +12,7 @@ definePageMeta({
     layout: "default",
     middleware: ['auth']
 });
-import { ref, onMounted, onBeforeMount, watch, nextTick, createApp, h, render } from 'vue'
+import { ref, onMounted, onBeforeMount, watch, nextTick, createApp, h, render, useSlots } from 'vue'
 import BaseDataGrid from '@/components/devextreme/BaseDataGrid.vue';
 import { DataSource, checkAccess, showAlert, PostData, useToast } from '@/composables/GlobalService';
 import { dsTrangThaiK } from '~/components/enums/TrangThai';
@@ -23,6 +25,7 @@ import TemplateND from '~/components/devextreme/TemplateND.vue';
 import { confirm } from 'devextreme/ui/dialog';
 import { ThongBao, TypeToast } from '~/components/enums/ThongBao';
 import { useHead } from 'nuxt/app'
+import { useNuxtApp } from '#app'
 
 const { showToast } = useToast();
 const grid = ref("nguoidung");
@@ -38,23 +41,31 @@ const Columns = [
     { df: "EMAIL", c: "Email", w: 200, edtm: "email" },
     { df: "DIEN_THOAI", c: "Điện thoại" },
     {
-        df: "RID", c: "Nhóm quyền", w: 150, rq: true, ops: {
-            cellTemplate: async (container, cellInfo) => {
-                // if (childRef.value.editMode === "") {
+        df: "RID", c: "Nhóm quyền", w: 150, rq: true,
+            ct: async (container, cellInfo) => {
+                const nuxtApp = useNuxtApp();
+                render(null, container);
                 var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
-                const app = createApp(TemplateND, {
-                    nguoidungid: cellInfo.key, doituongid: '', chucnang: dsChucNang.nhomquyen, doituongloai: dsDoiTuong.DM_DANHMUC, multiple: true, required: false, icon: false, mode: m ? '' : 'view', td: 'Nhóm quyền',
-                    callback: function (e) {
-                        const instance = gridRef.value?.instance
-                        instance.refresh();
-                    }
+                const vnode = h(TemplateND, {
+                    nguoidungid: cellInfo.key,
+                    doituongid: '',
+                    chucnang: dsChucNang.nhomquyen,
+                    doituongloai: dsDoiTuong.DM_DANHMUC,
+                    multiple: true,
+                    required: false,
+                    icon: false,
+                    mode: m ? '' : 'view',
+                    td: 'Nhóm quyền',
+                    callback: () => gridRef.value?.instance?.refresh()
                 });
-                app.mount(container);
-                // }
+                vnode.appContext = nuxtApp.vueApp._context
+                render(vnode, container);
             },
-            editCellTemplate: (container, cellInfo) => {
+            ect: (container, cellInfo) => {
+                const nuxtApp = useNuxtApp();
+                render(null, container);
                 var m = user.value.TEN_DANG_NHAP != cellInfo.data.TEN_DANG_NHAP || AccessRights.VAI_TRO == varVaiTro.quantrihethong;
-                const app = createApp(EditTemplateNDS, {
+                const app = h(EditTemplateNDS, {
                     nguoidungid: typeof cellInfo.data.ID != "undefined" ? cellInfo.data.ID : 0,
                     doituongid: '',
                     chucnang: dsChucNang.nhomquyen,
@@ -66,44 +77,46 @@ const Columns = [
                     'onUpdate:modelValue': (val) => {
                         cellInfo.setValue(val)
                     }
-
                 });
-                app.mount(container);
+                app.appContext = nuxtApp.vueApp._context
+                render(app, container)
             }
-        }
     },
     {
-        df: "COCAUTC", c: "Đơn vị", w: 150, af: false, as: false, ops: {
-            cellTemplate: async (container, cellInfo) => {
-                // if (childRef.value.editMode === "") {
-                const app = createApp(TemplateND, {
-                    nguoidungid: cellInfo.key, doituongid: '', chucnang: dsChucNang.donvi, doituongloai: dsDoiTuong.DM_DANHMUC, multiple: true, required: true, icon: false,
-                    callback: function (e) {
-                        const instance = gridRef.value?.instance
-                        instance.refresh();
+        df: "COCAUTC", c: "Đơn vị", w: 150, af: false, as: false,
+        ct: async (container, cellInfo) => {
+            const nuxtApp = useNuxtApp();
+            render(null, container);
+            const app = h(TemplateND, {
+                nguoidungid: cellInfo.key, doituongid: '', chucnang: dsChucNang.donvi, doituongloai: dsDoiTuong.DM_DANHMUC, multiple: true, required: true, icon: false,
+                callback: function (e) {
+                    const instance = gridRef.value?.instance
+                    instance.refresh();
+                }
+            });
+            app.appContext = nuxtApp.vueApp._context
+            render(app, container)
+        },
+        ect: (container, cellInfo) => {
+            if (cellInfo.cellElement == null) {
+                const nuxtApp = useNuxtApp();
+                render(null, container);
+                const app = h(EditTemplateND, {
+                    nguoidungid: typeof cellInfo.data.ID != "undefined" ? cellInfo.data.ID : 0,
+                    doituongid: '',
+                    chucnang: dsChucNang.donvi,
+                    doituongloai: dsDoiTuong.DM_DANHMUC,
+                    multiple: true,
+                    required: true,
+                    modelValue: cellInfo.value,
+                    'onUpdate:modelValue': (val) => {
+                        cellInfo.setValue(val)
                     }
                 });
-                app.mount(container);
-                // }
-            },
-            editCellTemplate: (container, cellInfo) => {
-                if (cellInfo.cellElement == null) {
-                    const app = createApp(EditTemplateND, {
-                        nguoidungid: typeof cellInfo.data.ID != "undefined" ? cellInfo.data.ID : 0,
-                        doituongid: '',
-                        chucnang: dsChucNang.donvi,
-                        doituongloai: dsDoiTuong.DM_DANHMUC,
-                        multiple: true,
-                        required: true,
-                        modelValue: cellInfo.value,
-                        'onUpdate:modelValue': (val) => {
-                            cellInfo.setValue(val)
-                        }
-                    });
-                    app.mount(container);
-                }
-
+                app.appContext = nuxtApp.vueApp._context
+                render(app, container)
             }
+
         }
     },
     { df: "TRANG_THAI", c: "Trạng thái", lds: dsTrangThaiK, lve: "ID", lde: "TEN" },
@@ -189,7 +202,6 @@ watch(isReady, (ready) => {
 
     }
 });
-
 //update trang thái
 const PostTrangThai = async (trangthai) => {
     const instance = gridRef.value?.instance

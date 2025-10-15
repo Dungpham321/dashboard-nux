@@ -20,3 +20,15 @@ export const dsGuiDien = [
   { ID: 1, TEN: "Nhóm quyền" },
   { ID: 2, TEN: "Người dùng" },
 ];
+export const dsTrangThaiBC = [
+  { ID: 0, TEN: "Không sử dụng" },
+  { ID: 1, TEN: "Báo cáo ẩn" },
+  { ID: 2, TEN: "Sử dụng" },
+];
+export const dsKhoGiay = [
+  { ID: "NHAN", TEN: "60x40" },
+  { ID: "A4", TEN: "A4 dọc" },
+  { ID: "A4N", TEN: "A4 ngang" },
+  { ID: "A3", TEN: "A3 dọc" },
+  { ID: "A3N", TEN: "A3 ngang" }
+];
