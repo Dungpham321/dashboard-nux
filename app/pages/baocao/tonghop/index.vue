@@ -60,7 +60,6 @@ const Columns = [
             ]
         }
     },
-
 ]
 
 const closePopup = () => {

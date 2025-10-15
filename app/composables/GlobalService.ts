@@ -1,7 +1,7 @@
 import CustomStore from "devextreme/data/custom_store";
 import notify from "devextreme/ui/notify";
 import { alert } from "devextreme/ui/dialog";
-import { ref, onBeforeMount, nextTick, watch, h, render } from 'vue';
+import { ref, onBeforeMount, nextTick, watch, h, render } from "vue";
 import { ThongBao, TypeToast } from "~/components/enums/ThongBao";
 import "devextreme/bundles/dx.all";
 export async function login(url: string, formdata: object) {
@@ -19,10 +19,13 @@ export async function login(url: string, formdata: object) {
   }
 }
 export async function GetData(url: string, params: object | null = null) {
+  const { showToast } = useToast();
+  const routers = useRouter();
   const router = useRoute().fullPath;
   Object.assign(params ?? {}, { url: router.replace(/^\/+/, "") });
   const config = useRuntimeConfig();
   const token = useCookie("token");
+  const user = useCookie("user");
   const apiUrl = config.public.apiBase;
   try {
     const response = await $fetch<RequestResult>(apiUrl + url, {
@@ -36,15 +39,21 @@ export async function GetData(url: string, params: object | null = null) {
     return response;
   } catch (error: any) {
     if (error?.status === 401) {
-      navigateTo("/dangnhap");
+      token.value = null;
+      user.value = null;
+      routers.push("/dangnhap"); // navigateTo("/dangnhap");
+      showToast("Token đã hết hạn, vui lòng đăng nhập lại", "error");
       return;
     }
     throw error;
   }
 }
 export async function PostData(url: string, data: object | null) {
+  const { showToast } = useToast();
   const config = useRuntimeConfig();
+  const routers = useRouter();
   const token = useCookie("token");
+  const user = useCookie("user");
   const apiUrl = config.public.apiBase;
   try {
     const response = await $fetch(apiUrl + url, {
@@ -59,7 +68,11 @@ export async function PostData(url: string, data: object | null) {
     return response;
   } catch (error: any) {
     if (error?.status === 401) {
-      navigateTo("/dangnhap");
+      token.value = null;
+      user.value = null;
+      routers.push("/dangnhap"); // navigateTo("/dangnhap");
+      showToast("Token đã hết hạn, vui lòng đăng nhập lại", "error");
+      return;
     }
     throw error;
   }
@@ -70,8 +83,11 @@ export async function PutData(
   data: Record<string, any> = {},
   encode: boolean = true
 ) {
+  const { showToast } = useToast();
+  const routers = useRouter();
   const config = useRuntimeConfig();
   const token = useCookie("token");
+  const user = useCookie("user");
   const apiUrl = config.public.apiBase;
   const router = useRoute().fullPath;
   Object.assign(data ?? {}, { url: router.replace(/^\/+/, "") });
@@ -88,7 +104,11 @@ export async function PutData(
     return response;
   } catch (error: any) {
     if (error?.status === 401) {
-      navigateTo("/dangnhap");
+      token.value = null;
+      user.value = null;
+      routers.push("/dangnhap"); // navigateTo("/dangnhap");
+      showToast("Token đã hết hạn, vui lòng đăng nhập lại", "error");
+      return;
     }
     throw error;
   }
@@ -123,13 +143,14 @@ export function useToast() {
     type: string = "info",
     time: number = 3500,
     position: "top right" | "top center" = "top right",
-    direction: "up-push" | "down-push" = "up-push"
+    direction: "up-push" | "down-push" = "up-push",
+    width: number = 250
   ) {
     notify(
       {
         message,
         height: 50,
-        width: 250,
+        width: width,
         type,
         displayTime: time,
         animation: {
@@ -279,7 +300,7 @@ export function DataSource(u: any, k: any, f: any, s: any, exOps = {}) {
         key_url = encodeURIComponent(key_url);
       }
       op.bu(key, values);
-      
+
       let result: any = await PutData(u + op.uu, key_url, values, false);
       return result;
     },
@@ -382,55 +403,59 @@ export const useDomain = () => {
     url.port && url.port !== "80" && url.port !== "443" ? `:${url.port}` : "";
   return `${url.protocol}//${url.hostname}${port}`;
 };
-export function logout(url = "/dangnhap"){
+export function logout(url = "/dangnhap") {
   const router = useRouter();
   const route = useRoute();
   const path = route.path;
   const token = useCookie("token");
   const user = useCookie("user");
-  if (path !== "/hethong/dangnhap" &&path !== "/hethong/dangxuat" &&path !== "/404" &&path !== "/401") {
-   return;
+  if (path !== "/hethong/dangnhap" && path !== "/hethong/dangxuat" && path !== "/404" && path !== "/401") {
+    return;
   }
   // Xóa thông tin user
   user.value = null;
   token.value = null;
   // Điều hướng
   router.push(url);
-
-  // Reload lại nếu có popup của DevExtreme
   setTimeout(() => {
     window.location.reload();
   }, 1000);
-};
+}
 export const useGuid = () => {
   if (typeof window === "undefined") return "";
-  if (!(window as any).DevExpress?.data) return crypto.randomUUID?.() || String(Date.now());
+  if (!(window as any).DevExpress?.data)
+    return crypto.randomUUID?.() || String(Date.now());
   return new (window as any).DevExpress.data.Guid().toString();
 };
-export function colSTT(fx = false){
-    var storeSTT:any = [];
-    return {
-        n: "STT", c: "STT", w: 50, as: false, af: false, fv: false, fx: fx, vi: 0, a: 'center',
-        ct: function (cellElement:any, cellInfo: any) {
-            const nuxtApp = useNuxtApp();
-            render(null, cellElement);
-            var step = cellInfo.component.pageIndex() * cellInfo.component.pageSize();
-            const app = h(
-                "span",
-                cellInfo.row.dataIndex + 1 + step
-            );
-            app.appContext = nuxtApp.vueApp._context;
-            render(app, cellElement)
-        },
-        ccc: function (rowData:any) {
-            var stt = 1;
-            if (storeSTT.indexOf(rowData.ID) < 0) {
-                stt = storeSTT.length + 1;
-                storeSTT.push(rowData.ID);
-            } else {
-                stt = storeSTT.indexOf(rowData.ID) + 1;
-            }
-            return stt;
-        }
-    };
+export function colSTT(fx = false) {
+  var storeSTT: any = [];
+  return {
+    n: "STT",
+    c: "STT",
+    w: 50,
+    as: false,
+    af: false,
+    fv: false,
+    fx: fx,
+    vi: 0,
+    a: "center",
+    ct: function (cellElement: any, cellInfo: any) {
+      const nuxtApp = useNuxtApp();
+      render(null, cellElement);
+      var step = cellInfo.component.pageIndex() * cellInfo.component.pageSize();
+      const app = h("span", cellInfo.row.dataIndex + 1 + step);
+      app.appContext = nuxtApp.vueApp._context;
+      render(app, cellElement);
+    },
+    ccc: function (rowData: any) {
+      var stt = 1;
+      if (storeSTT.indexOf(rowData.ID) < 0) {
+        stt = storeSTT.length + 1;
+        storeSTT.push(rowData.ID);
+      } else {
+        stt = storeSTT.indexOf(rowData.ID) + 1;
+      }
+      return stt;
+    },
+  };
 }
